@@ -1,0 +1,57 @@
+<!-- Custom Wazuh Detection Rules — SOC Lab -->
+<group name="local,syslog,network,windows,">
+
+  <!-- 100100: Cisco IOS configuration change detected -->
+  <rule id="100100" level="7">
+    <match>%SYS-5-CONFIG_I</match>
+    <description>Cisco IOS: Running configuration modified on $(hostname)</description>
+    <mitre>
+      <id>T1565</id>
+    </mitre>
+    <group>cisco,config_change,pci_dss_10.2.7,</group>
+  </rule>
+
+  <!-- 100101: Cisco IOS failed privilege escalation -->
+  <rule id="100101" level="10">
+    <match>%SEC_LOGIN-4-LOGIN_FAILED</match>
+    <description>Cisco IOS: Failed administrative login attempt</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>cisco,authentication_failed,</group>
+  </rule>
+
+  <!-- 100102: Repeated Cisco login failures (brute force) -->
+  <rule id="100102" level="12" frequency="5" timeframe="120">
+    <if_matched_sid>100101</if_matched_sid>
+    <same_source_ip />
+    <description>Cisco IOS: Possible SSH/VTY brute-force attack (5+ failures in 2m)</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>cisco,brute_force,attack,</group>
+  </rule>
+
+  <!-- 100110: Windows AD rapid failed logons (Event ID 4625) -->
+  <rule id="100110" level="11" frequency="8" timeframe="180">
+    <if_matched_sid>60122</if_matched_sid>
+    <same_source_ip />
+    <description>Windows AD: Multiple failed logon attempts (Event 4625) from same source</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <group>windows,active_directory,brute_force,</group>
+  </rule>
+
+  <!-- 100120: High-severity Suricata IDS alert correlation -->
+  <rule id="100120" level="12">
+    <if_sid>86601</if_sid>
+    <field name="alert.severity">^1$</field>
+    <description>Suricata IDS: Critical severity signature triggered — $(alert.signature)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>ids,suricata,critical,</group>
+  </rule>
+
+</group>

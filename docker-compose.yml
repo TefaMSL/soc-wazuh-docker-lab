@@ -1,0 +1,26 @@
+name: soc-lab
+
+services:
+  alert-responder:
+    build:
+      context: ./responder
+      dockerfile: Dockerfile
+    image: soc-lab/alert-responder:latest
+    container_name: soc-alert-responder
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      LISTEN_PORT: "8088"
+      MIN_ALERT_LEVEL: ${MIN_ALERT_LEVEL:-7}
+      DEDUP_TTL_SECONDS: ${DEDUP_TTL_SECONDS:-300}
+      FORWARD_WEBHOOK_URL: ${FORWARD_WEBHOOK_URL:-}
+    ports:
+      - "127.0.0.1:8088:8088"
+    volumes:
+      - soc-audit-logs:/var/log/soc-responder
+
+volumes:
+  soc-audit-logs:

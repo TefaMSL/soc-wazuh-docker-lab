@@ -1,0 +1,29 @@
+name: SOC Lab CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Python & XML rules
+        run: |
+          python -m py_compile responder/alert_responder.py
+          python -c "import xml.etree.ElementTree as ET; ET.parse('rules/local_rules.xml'); print('XML OK')"
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh
+      - name: Validate Compose & Build Image
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+          docker build -t soc-alert-responder:ci responder/
