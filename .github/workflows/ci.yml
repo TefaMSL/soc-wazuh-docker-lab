@@ -19,7 +19,7 @@ jobs:
       - name: Validate Python & XML rules
         run: |
           python -m py_compile responder/alert_responder.py
-          python -c "import xml.etree.ElementTree as ET; ET.parse('rules/local_rules.xml'); print('XML OK')"
+          python -c "import xml.etree.ElementTree as ET; ET.parse('rules/local_rules.xml'); ET.parse('rules/sysmon_powershell_rules.xml'); print('XML OK')"
       - name: ShellCheck
         run: shellcheck scripts/*.sh
       - name: Validate Compose & Build Image
